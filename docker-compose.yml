@@ -1,0 +1,60 @@
+services:
+  # Distributed Cache & Pub/Sub Message Broker
+  redis:
+    image: redis:7-alpine
+    container_name: pulsechat-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - chat-network
+
+  # Backend: Express REST API + WebSocket Gateway
+  chat-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: pulsechat-server
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    volumes:
+      - chat-data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - chat-network
+
+  # Frontend: Nginx Edge Reverse Proxy + Static React SPA
+  chat-client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: pulsechat-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - chat-server
+    networks:
+      - chat-network
+
+volumes:
+  # Named persistent volume preserving SQLite database & WAL logs across restarts
+  chat-data:
+    driver: local
+
+networks:
+  chat-network:
+    driver: bridge

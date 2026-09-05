@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Production build artifacts
+dist/
+
+# SQLite Database & WAL logs
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment & Logs
+.env
+.env.local
+*.log
+npm-debug.log*
+
+# Operating System files
+.DS_Store
+Thumbs.db

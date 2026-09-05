@@ -1,0 +1,12 @@
+{
+  "name": "pulsechat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time hybrid chat engine (1:1 DMs & Group Channels) with System Design Interview architecture",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "test:e2e": "npm --prefix server run test:e2e",
+    "build": "npm --prefix server run build && npm --prefix client run build"
+  }
+}
